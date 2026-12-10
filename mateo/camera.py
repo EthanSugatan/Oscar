@@ -13,7 +13,7 @@ import cv2
 
 class Camera:
 
-    def __init__(self, camera_index=0):
+    def __init__(self, camera_index=0, width=1280, height=720):
 
         # Initialize the camera
         self._camera_index = camera_index
@@ -23,6 +23,10 @@ class Camera:
         if not self._capture.isOpened():
             self._capture.release()
             raise RuntimeError("Unable to initialize camera.")
+
+        # Request camera resolution
+        self._capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        self._capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
 
     def read_frame(self):
 
@@ -39,4 +43,3 @@ class Camera:
 
         # Release camera hardware
         self._capture.release()
-
