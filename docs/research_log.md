@@ -156,3 +156,105 @@ in both optimized visual processing algorithms.
 - Adaptive processing resolution
 - Memory allocation optimization
 - Comparison against OpenCV implementations
+
+
+### EXP-005 - Real-Time Motion Detection
+
+**Date:** 2026-12-10
+**Version:** MATEO v0.0.2
+
+**Objective:**
+Introduce temporal visual awareness through the
+comparison of consecutive image frames.
+
+**Implementation:**
+- Short-term visual memory
+- Absolute frame differencing
+- Intensity thresholding
+- Morphological dilation
+- Contour extraction
+- Motion region localization
+- Bounding box center calculations
+- Real-time motion visualization
+
+**Configuration:**
+- Resolution: 1280 x 720
+- Intensity Threshold: 25
+- Minimum Contour Area: 500 px^2
+- Morphological Kernel: 3 x 3
+- Dilation Iterations: 2
+
+**Results:**
+Real-time motion detection was successfully
+demonstrated using the integrated webcam.
+
+**Limitations:**
+- Stationary objects are not detected.
+- Lighting changes may generate false detections.
+- Motion regions do not have persistent identities.
+- Semantic object recognition is not implemented.
+- Quantitative performance validation is pending.
+- Automated regression results are pending confirmation.
+
+**Conclusion:**
+MATEO demonstrated the ability to retain and compare
+consecutive visual observations, establishing an
+initial foundation for temporal perception.
+
+
+### TEST-003 - Visual Processing and Motion Validation
+
+**Date:** 2026-12-10
+**Version:** MATEO v0.0.2
+
+| Subsystem | Tests Passed |
+|---|---|
+| Camera | 5/5 |
+| Telemetry | 3/3 |
+| Image Processing | 10/10 |
+| Motion Detection | 7/7 |
+
+**Total Tests:** 25
+**Tests Passed:** 25
+**Tests Failed:** 0
+**Success Rate:** 100%
+**Execution Time:** 0.176 seconds
+
+**Physical Validation:**
+Real-time motion detection was successfully
+demonstrated using the integrated webcam.
+
+**Conclusion:**
+All implemented subsystems passed their automated
+validation procedures. Initial live testing
+confirmed functionality of all five vision modes.
+
+---
+
+### ADR-001 - Hybrid Perception Architecture
+
+**Date:** 2026-12-10
+**Status:** Accepted
+
+**Decision:**
+MATEO will utilize a hybrid development approach
+combining pretrained neural perception models with
+independently developed algorithms and architecture.
+
+**Rationale:**
+- Accelerate initial development.
+- Reduce neural network training requirements.
+- Preserve architectural independence.
+- Enable future replacement of pretrained models.
+- Establish a platform for comparative research.
+
+**Constraints:**
+- External models must be documented and attributed.
+- Model licensing must be evaluated.
+- Perception components must remain interchangeable.
+- OSCAR's core reasoning engine will be developed
+  independently by Machineford.
+
+**Future Objective:**
+Research and develop independently trained perception
+models as computational resources and expertise grow.
