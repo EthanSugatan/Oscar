@@ -258,3 +258,148 @@ independently developed algorithms and architecture.
 **Future Objective:**
 Research and develop independently trained perception
 models as computational resources and expertise grow.
+
+
+### EXP-006 - Initial Neural Perception Validation
+
+**Date:** 2026-12-10
+**Version:** MATEO v0.0.3
+**Reference Model:** YOLOX-Nano
+
+**Objective:**
+Validate real-time semantic object detection and
+identify limitations of the external reference model.
+
+**Configuration:**
+- Camera Resolution: 1280 x 720
+- Model Input Resolution: 416 x 416
+- Inference Backend: OpenCV DNN
+- Inference Target: CPU
+- Confidence Threshold: 0.35
+- NMS Threshold: 0.45
+
+**Performance Results:**
+
+| Observation | FPS | Detection Time |
+|---|---:|---:|
+| 1 | 29.99 | 17.52 ms |
+| 2 | 29.11 | 16.75 ms |
+| 3 | 29.35 | 14.76 ms |
+
+**Recognition Results:**
+
+| Object | Classification | Result |
+|---|---|---|
+| Person | Apparent person detection | Correct |
+| Cell Phone | Cell Phone | Correct |
+| Shaker Bottle | Cup | Related Classification |
+| Book | TV / Laptop / Refrigerator | Incorrect |
+| Book | No Detection | Missed Detection |
+
+**Automated Validation:**
+- Tests Passed: 33/33
+- Tests Failed: 0
+- Execution Time: 0.290 seconds
+
+**Identified Limitations:**
+- Inconsistent classification across consecutive frames.
+- Incorrect classification of visually similar objects.
+- Sensitivity to object orientation requires investigation.
+- No persistent object identities.
+- No contextual reasoning.
+- HUD may obscure object labels.
+- Recognition accuracy has not been formally quantified.
+
+**Conclusion:**
+The initial neural perception pipeline successfully
+demonstrated real-time object detection at approximately
+30 FPS.
+
+Recognition limitations establish research opportunities
+for independently developed neural networks, object
+tracking, temporal association, and contextual reasoning.
+
+YOLOX-Nano remains a temporary reference model rather
+than the intended final source of MATEO's visual intelligence.
+
+**Future Research:**
+- Independently trained neural networks.
+- Classification consistency.
+- Multi-angle object recognition.
+- Persistent object tracking.
+- Temporal confidence aggregation.
+- Contextual object interpretation.
+
+### TEST-004 - v0.0.3 Release Candidate Verification
+
+**Date:** 2026-12-10 (America/Chicago)
+**Status:** Candidate validated; release merge and tag pending authorization
+**Baseline Branch:** feature/mateo-object-detection
+**Baseline Commit:** df04a8b55c4ef4df824d96cca6a2a1d73665cc45
+
+**Repository Verification:**
+- Local and GitHub feature branch heads matched the baseline commit.
+- GitHub and local main pointed to cd5fc09 (merged v0.0.2).
+- Existing local tags were mateo-v0.0.1 and mateo-v0.0.2.
+- No v0.0.3 PR existed at the initial inspection.
+- The user's EXP-006 entry was the only uncommitted change in the active clone.
+- The tracked model directory is `models/`; the Windows directory is `Models/`.
+- `*.onnx` ignores the reference binary under both capitalizations.
+- No ONNX files are tracked.
+
+**Environment:**
+- Windows; existing project virtual environment retained.
+- Python 3.14.7; NumPy 2.5.5; OpenCV 5.1.0.
+- Code and test changes prepared in an isolated working copy because the
+  active clone is outside the session's writable area.
+- Original active clone and its EXP-006 edit were left untouched.
+
+**Automated Method and Results:**
+- Before changes: 33/33 existing tests passed in 0.333 s.
+- Added seven application integration tests using simulated acquisition,
+  synthetic raw predictions, and mocked native window operations. Real
+  processing, motion, telemetry, reference decoding, and drawing execute.
+- Covered six-mode switching, lazy model loading/reuse, missing model fallback,
+  load retry, camera initialization/acquisition failure, and inference failure
+  with resource cleanup.
+- Added three detector boundary tests for malformed output shape, clipping,
+  and retention of overlapping predictions from different classes.
+- After additions: 43/43 tests passed in 0.395 s; no failures.
+- Command: `python -B -m unittest discover -s tests -v`.
+- `git diff --check` passed after the test changes.
+
+**Real Model Smoke Check:**
+- Loaded the existing local YOLOX-Nano ONNX binary through OpenCV DNN.
+- Input: synthetic black BGR uint8 frame, 1280 x 720 pixels.
+- Actual network output: `(1, 3549, 85)`; all values finite.
+- Postprocessing and the full `detect()` path agreed; both produced zero boxes.
+- No webcam was accessed and no footage was collected.
+- OpenCV emitted a warning that target selection is not supported by its
+  new graph engine. Inference completed successfully. This check does not
+  independently establish the graph engine's target selection behavior.
+
+**Physical Validation (User Report):**
+The user explicitly confirmed in this session that all six live camera modes
+and shutdown work following the Git recovery. This is separate from the
+automated checks; no new timing or recognition accuracy measurements were
+provided with that confirmation.
+
+**Review and Limitations:**
+- Existing runtime implementation was preserved; changes add tests and
+  documentation, including the previously uncommitted EXP-006.
+- EXP-006's original content is retained as the user's historical record.
+- Synthetic predictions do not establish real-world detection accuracy.
+- The blank-frame smoke check validates model loading and execution only.
+- Preliminary EXP-006 observations remain uncontrolled snapshots. In
+  particular, the apparent person box did not expose a clearly readable label;
+  it does not establish a quantified correct classification rate.
+- The existing display file contains an earlier Display definition followed
+  by the active v0.0.3 definition. Python binds the latter; cleanup is deferred.
+- HUD label overlap and persistent object identity remain known limitations.
+- No new dependency, pretrained binary, dataset, or cognitive engine was added.
+
+**Next Action:**
+Review the release candidate PR and obtain release merge authorization. After
+merging, update and verify main, create `mateo-v0.0.3` on the verified merged
+commit, then create a separate NumPy neural network research branch. The
+specific educational network is a proposal until discussed with the user.
