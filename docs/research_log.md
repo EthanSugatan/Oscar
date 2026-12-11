@@ -113,3 +113,46 @@ the tested conditions.
 - Begin MATEO v0.0.2 development.
 
 ---
+
+
+### EXP-004 - Separable Filter Optimization
+
+**Date:** 2026-12-10
+**Version:** MATEO v0.0.2
+
+**Objective:**
+Improve computational efficiency of Gaussian filtering
+and Sobel edge detection without reducing image resolution.
+
+**Method:**
+- Decomposed two-dimensional kernels into separable operations.
+- Introduced 16-bit integer intermediate calculations.
+- Reduced unnecessary floating-point operations.
+- Preserved replicated boundary padding.
+- Maintained independently implemented NumPy algorithms.
+
+**Results:**
+
+| Algorithm | Original FPS | Optimized FPS | Improvement |
+|---|---|---|---|
+| Gaussian | 21.57 | 26.08 | 20.91% |
+| Sobel | 14.04 | 16.59 | 18.16% |
+
+**Resolution:** 1280 x 720
+
+**Conclusion:**
+Preliminary observations indicate improved performance
+in both optimized visual processing algorithms.
+
+**Limitations:**
+- Measurements are preliminary observations.
+- Algorithm execution time was not measured independently.
+- Sustained performance benchmarking remains necessary.
+- Automated regression testing requires confirmation.
+
+**Future Research:**
+- GPU acceleration
+- Multithreaded visual processing
+- Adaptive processing resolution
+- Memory allocation optimization
+- Comparison against OpenCV implementations

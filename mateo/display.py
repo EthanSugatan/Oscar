@@ -3,9 +3,14 @@
 Project OSCAR - MATEO
 Machineford Interdisciplinary
 
+Component: Visual Display
+Version: 0.0.2
+Date Created: 2026-12-10
+Last Updated: 2026-12-10
+
 Purpose:
-Display visual information and real-time
-performance telemetry.
+Display raw and processed visual information
+alongside real-time performance telemetry.
 """
 
 import cv2
@@ -22,16 +27,26 @@ class Display:
         self._font_scale = 0.5
         self._thickness = 1
 
-    def show_frame(self, frame, statistics):
+    def show_frame(self, frame, statistics, mode_name="RAW"):
 
-        # Copy the frame to preserve the original image
-        display_frame = frame.copy()
+        # Convert grayscale images for colored HUD rendering
+        if frame.ndim == 2:
+
+            display_frame = cv2.cvtColor(
+                frame,
+                cv2.COLOR_GRAY2BGR
+            )
+
+        else:
+
+            # Copy the frame to preserve original visual information
+            display_frame = frame.copy()
 
         # Create the telemetry panel
         cv2.rectangle(
             display_frame,
             (10, 10),
-            (290, 190),
+            (290, 214),
             (15, 25, 20),
             -1
         )
@@ -40,6 +55,7 @@ class Display:
         information = [
             "M.A.T.E.O.",
             "STATUS: ONLINE",
+            f"MODE: {mode_name}",
             f"FPS: {statistics['fps']:.2f}",
             f"RES: {statistics['width']} x {statistics['height']}",
             f"READ TIME: {statistics['acquisition_ms']:.2f} ms",
@@ -67,7 +83,10 @@ class Display:
             y_position += 24
 
         # Display the completed frame
-        cv2.imshow(self._window_name, display_frame)
+        cv2.imshow(
+            self._window_name,
+            display_frame
+        )
 
     def close(self):
 
