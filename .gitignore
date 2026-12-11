@@ -226,3 +226,6 @@ models/*.onnx
 
 # Pretrained neural network binaries
 *.onnx
+
+# Generated neural network experiment outputs
+/experiments/output/

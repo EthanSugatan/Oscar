@@ -629,3 +629,160 @@ for more complex independently trained neural networks.
 - Parameter persistence
 - Convolutional neural networks
 - Independently trained visual classification
+
+
+### EXP-009 - Independent Visual Classification
+
+**Date:** 2026-12-10
+**Project:** OSCAR / MATEO
+**Branch:** research/mateo-neural-network
+**Status:** Successful
+
+**Objective:**
+Develop and train an independently implemented
+multiclass neural network capable of recognizing
+visual patterns in previously unseen synthetic images.
+
+**Implementation:**
+- Configurable neural network depth and width
+- He-style hidden layer initialization
+- ReLU hidden activation
+- Numerically stable softmax activation
+- Categorical cross-entropy loss
+- Analytic multilayer backpropagation
+- Mini-batch gradient descent
+- Reproducible synthetic image generation
+- Independent test dataset evaluation
+- Confusion matrix generation
+- Model parameter saving and loading
+
+**Training Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Architecture | 576-64-32-4 |
+| Trainable Parameters | 39140 |
+| Hidden Layers | 2 |
+| Image Resolution | 24 x 24 |
+| Color Channels | 1 |
+| Classes | 4 |
+| Training Samples | 2400 |
+| Testing Samples | 600 |
+| Epochs | 40 |
+| Nominal Batch Size | 64 |
+| Learning Rate | 0.05 |
+| Model Seed | 42 |
+| Training Dataset Seed | 101 |
+| Testing Dataset Seed | 202 |
+| Batch Shuffling Seed | 303 |
+| Numerical Precision | Float64 |
+| Neural Network Framework | NumPy |
+| Image Generation | OpenCV |
+
+**Experimental Results:**
+
+| Metric | Value |
+|---|---:|
+| Initial Training Loss | 1.503808 |
+| Final Training Loss | 0.373860 |
+| Test Loss | 0.512615 |
+| Training Loss Reduction | 75.14% |
+| Training Accuracy | 85.83% |
+| Test Accuracy | 78.50% |
+| Generalization Gap | 7.33 percentage points |
+| Correct Test Predictions | 471/600 |
+| Incorrect Test Predictions | 129/600 |
+| Random Guessing Baseline | 25.00% |
+| Training Time | 1.622 seconds |
+
+**Recorded Training Progress:**
+
+| Epoch | Loss | Accuracy |
+|---|---:|---:|
+| 5 | 0.975120 | 53.75% |
+| 10 | 0.824538 | 64.96% |
+| 15 | 0.679075 | 70.88% |
+| 20 | 0.702761 | 69.04% |
+| 25 | 0.370299 | 88.96% |
+| 30 | 0.380117 | 85.62% |
+| 35 | 0.342280 | 83.71% |
+| 40 | 0.373860 | 85.83% |
+
+**Per-Class Test Performance:**
+
+| Class | Correct | Total | Accuracy |
+|---|---:|---:|---:|
+| Circle | 132 | 150 | 88.00% |
+| Square | 93 | 150 | 62.00% |
+| Triangle | 134 | 150 | 89.33% |
+| Cross | 112 | 150 | 74.67% |
+
+**Confusion Matrix:**
+
+Rows: Actual classes
+Columns: Predicted classes
+Class Order: Circle, Square, Triangle, Cross
+
+[[132, 18,   0,   0],
+ [  6, 93,  17,  34],
+ [  0,  0, 134,  16],
+ [  0, 16,  22, 112]]
+
+**Model Persistence:**
+
+File:
+experiments/output/shape_classifier.npz
+
+Reload Verification: PASSED
+
+The restored model reproduced the original
+test classification predictions.
+
+**Observations:**
+- The network successfully learned visual patterns
+  directly from numerical pixel intensities.
+- Performance exceeded the random guessing baseline
+  by 53.50 percentage points.
+- The network generalized to separately generated
+  synthetic images.
+- Squares demonstrated the lowest recognition rate.
+- Triangles demonstrated the highest recognition rate.
+- Training accuracy and loss fluctuated during
+  later epochs.
+- Model parameter persistence was successful.
+
+**Limitations:**
+- Evaluation is restricted to synthetic images.
+- Only one model initialization was evaluated.
+- No separate validation dataset was established.
+- Preliminary development checks used the same
+  test configuration.
+- A fresh holdout dataset is needed for subsequent
+  unbiased performance evaluation.
+- Spatial relationships are not explicitly preserved
+  by the dense architecture.
+- Real-world webcam recognition remains untested.
+- Object localization and multi-object detection
+  remain unimplemented.
+- Training time represents a single measurement.
+
+**Conclusion:**
+Machineford successfully developed and trained an
+independently implemented visual classification
+neural network without pretrained weights or
+automatic differentiation frameworks.
+
+The model achieved 78.50% accuracy on separately
+generated synthetic test images, establishing an
+initial baseline for future visual intelligence
+research.
+
+**Next Research Objectives:**
+- Live webcam classification
+- Convolutional neural network development
+- Independently implemented convolution
+- Pooling and spatial feature extraction
+- Improved dataset diversity
+- Fresh holdout evaluation
+- Object localization
+- Multi-object detection
