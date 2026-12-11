@@ -403,3 +403,95 @@ Review the release candidate PR and obtain release merge authorization. After
 merging, update and verify main, create `mateo-v0.0.3` on the verified merged
 commit, then create a separate NumPy neural network research branch. The
 specific educational network is a proposal until discussed with the user.
+
+
+### EXP-007 - Independent Artificial Neuron Training
+
+**Date:** 2026-12-10
+**Project:** OSCAR / MATEO
+**Branch:** research/mateo-neural-network
+**Status:** Successful Initial Experiment
+
+**Objective:**
+Implement and train an artificial neuron independently
+using NumPy, without pretrained weights or automatic
+differentiation frameworks.
+
+**Implementation:**
+- Reproducible random parameter initialization
+- Weighted summation
+- Numerically stable sigmoid activation
+- Binary cross-entropy loss
+- Analytic gradient calculation
+- Central finite-difference gradient validation tests
+- Full-batch gradient descent
+- Binary classification
+
+**Training Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Architecture | Single sigmoid neuron |
+| Input Count | 2 |
+| Trainable Parameters | 3 |
+| Training Dataset | AND truth table |
+| Training Samples | 4 |
+| Epochs | 1500 |
+| Learning Rate | 0.5 |
+| Random Seed | 42 |
+| Numerical Precision | Float64 |
+| Framework | NumPy |
+
+**Results:**
+
+| Metric | Value |
+|---|---|
+| Initial Loss | 0.6936829383 |
+| Final Loss | 0.0232390914 |
+| Loss Reduction | 96.65% |
+| Training Accuracy | 100% |
+| Correct Classifications | 4/4 |
+
+**Learned Parameters:**
+- Weight 1: 6.82896141
+- Weight 2: 6.82896113
+- Bias: -10.417582376746434
+
+**Classification Results:**
+
+| Inputs | Activation | Prediction | Target |
+|---|---|---|---|
+| 0, 0 | 0.000030 | 0 | 0 |
+| 0, 1 | 0.026893 | 0 | 0 |
+| 1, 0 | 0.026893 | 0 | 0 |
+| 1, 1 | 0.962324 | 1 | 1 |
+
+**Observations:**
+- Training loss decreased throughout the recorded epochs.
+- Both weights converged to approximately equal values.
+- The neuron learned the AND decision boundary without
+  explicitly programmed logical rules.
+- All training examples were correctly classified.
+
+**Limitations:**
+- The training dataset contains only four examples.
+- Generalization has not been evaluated.
+- A single neuron cannot solve nonlinearly separable
+  classification problems such as XOR.
+- Visual recognition is not yet implemented.
+- Trained parameters are not yet persisted to disk.
+
+**Conclusion:**
+Machineford successfully demonstrated an independently
+implemented trainable artificial neuron using established
+mathematical learning principles.
+
+This establishes the initial mathematical foundation
+for MATEO's independent neural network development.
+
+**Next Research Objectives:**
+- Dense neural network layers
+- Multiple activation functions
+- Multilayer forward propagation
+- Backpropagation through interconnected layers
+- Nonlinear classification using XOR
