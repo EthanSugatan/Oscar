@@ -495,3 +495,137 @@ for MATEO's independent neural network development.
 - Multilayer forward propagation
 - Backpropagation through interconnected layers
 - Nonlinear classification using XOR
+
+
+### EXP-008 - Independent Multilayer Neural Network
+
+**Date:** 2026-12-10
+**Project:** OSCAR / MATEO
+**Branch:** research/mateo-neural-network
+**Status:** Successful
+
+**Objective:**
+Develop and validate an independently implemented
+multilayer neural network capable of learning
+nonlinearly separable classification problems.
+
+**Implementation:**
+- Configurable dense neural layers
+- Xavier-style parameter initialization
+- Hyperbolic tangent activation
+- Sigmoid output activation
+- Multilayer forward propagation
+- Binary cross-entropy loss
+- Analytic multilayer backpropagation
+- Full-batch gradient descent
+- Central finite-difference gradient verification
+
+**Training Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Dataset | XOR truth table |
+| Training Samples | 4 |
+| Architecture A | Single sigmoid neuron |
+| Architecture B | 2-2-1 multilayer perceptron |
+| Hidden Activation | Tanh |
+| Output Activation | Sigmoid |
+| Epochs | 5000 |
+| Learning Rate | 0.5 |
+| Random Seed | 42 |
+| Numerical Precision | Float64 |
+| Framework | NumPy |
+
+**Comparative Results:**
+
+| Metric | Single Neuron | Multilayer Network |
+|---|---:|---:|
+| Trainable Parameters | 3 | 9 |
+| Final Loss | 0.69314718 | 0.00125040 |
+| Training Accuracy | 50% | 100% |
+| Correct Classifications | 2/4 | 4/4 |
+
+**Multilayer Training Time:** 0.613556 seconds
+
+**Recorded Training Loss:**
+
+| Epoch | Single Neuron | Multilayer Network |
+|---|---:|---:|
+| 2500 | 0.69314718 | 0.00257108 |
+| 3000 | 0.69314718 | 0.00212351 |
+| 3500 | 0.69314718 | 0.00180829 |
+| 4000 | 0.69314718 | 0.00157434 |
+| 4500 | 0.69314718 | 0.00139385 |
+| 5000 | 0.69314718 | 0.00125040 |
+
+**Learned Network Parameters:**
+
+Hidden Weights:
+[[ 3.91531303, -3.95000944],
+ [-3.78459982,  4.06094541]]
+
+Hidden Biases:
+[1.81439262, 1.90439730]
+
+Output Weights:
+[[-7.17965362],
+ [-7.16214464]]
+
+Output Bias:
+[6.66102913]
+
+**Classification Results:**
+
+| Inputs | Activation | Prediction | Target |
+|---|---:|---:|---:|
+| 0, 0 | 0.000912 | 0 | 0 |
+| 0, 1 | 0.998349 | 1 | 1 |
+| 1, 0 | 0.998355 | 1 | 1 |
+| 1, 1 | 0.000790 | 0 | 0 |
+
+**Automated Validation:**
+- Tests Passed: 59/59
+- Tests Failed: 0
+- Test Execution Time: 1.054 seconds
+- Existing Regression Tests: 51
+- New Neural Network Tests: 8
+- Analytic gradient verification passed.
+
+**Observations:**
+- The single-neuron baseline converged to
+  approximately neutral activation values.
+- The multilayer network correctly learned all
+  four XOR classifications.
+- Hidden neurons developed complementary weights.
+- The multilayer network achieved approximately
+  554 times lower final loss than the baseline.
+- All existing automated regression tests passed.
+
+**Limitations:**
+- Training was evaluated using only four examples.
+- No independent generalization dataset was used.
+- Only one random initialization was evaluated.
+- Training time represents a single measurement.
+- The architecture supports one hidden layer.
+- Multiclass classification remains unimplemented.
+- Visual recognition remains unimplemented.
+- Learned parameters are not yet persisted to disk.
+
+**Conclusion:**
+Machineford successfully demonstrated an independently
+implemented multilayer neural network capable of
+learning nonlinear relationships through analytic
+backpropagation and gradient descent.
+
+The experiment establishes a mathematical foundation
+for more complex independently trained neural networks.
+
+**Next Research Objectives:**
+- Configurable multilayer architectures
+- ReLU activation
+- Softmax activation
+- Categorical cross-entropy
+- Multiclass classification
+- Parameter persistence
+- Convolutional neural networks
+- Independently trained visual classification
