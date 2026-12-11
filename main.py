@@ -3,12 +3,13 @@
 Project OSCAR
 Machineford Interdisciplinary
 
-Version: MATEO 0.0.2 - Development
+Version: MATEO 0.0.3 - Development
 Last Updated: 2026-12-10
 
 Purpose:
 Coordinate visual acquisition, image processing,
-motion detection, telemetry, and display systems.
+motion detection, neural object detection,
+performance telemetry, and display systems.
 """
 
 import cv2
@@ -19,11 +20,13 @@ from mateo.telemetry import Telemetry
 from mateo.display import Display
 from mateo.processing import ImageProcessor
 from mateo.motion import MotionDetector
+from mateo.detection import ObjectDetector
 
 
 def main():
 
     camera = None
+    object_detector = None
     display = Display()
 
     # Define available visual processing modes
@@ -32,7 +35,8 @@ def main():
         2: "GRAYSCALE",
         3: "GAUSSIAN",
         4: "SOBEL",
-        5: "MOTION"
+        5: "MOTION",
+        6: "OBJECTS"
     }
 
     current_mode = 1
@@ -59,6 +63,7 @@ def main():
         print("3 - Gaussian filtering")
         print("4 - Sobel edge detection")
         print("5 - Motion detection")
+        print("6 - Object detection")
         print("Q - Terminate\n")
 
         while running:
@@ -74,26 +79,38 @@ def main():
                 time.perf_counter() - start_time
             )
 
-            # Initialize motion region information
+            # Initialize perception information
             motion_regions = None
+            detections = None
+            detection_time = None
 
-            # Execute the selected vision mode
+            # Execute motion detection
             if current_mode == 5:
 
-                # Convert visual information to grayscale
                 gray_frame = processor.grayscale(frame)
 
-                # Detect changes between consecutive frames
                 motion_regions = motion_detector.detect(
                     gray_frame
                 )
 
-                # Preserve the original color image
+                processed_frame = frame
+
+            # Execute neural object detection
+            elif current_mode == 6:
+
+                detection_start = time.perf_counter()
+
+                detections = object_detector.detect(frame)
+
+                detection_time = (
+                    time.perf_counter() - detection_start
+                )
+
                 processed_frame = frame
 
             else:
 
-                # Apply the selected processing algorithm
+                # Execute classical image processing
                 processed_frame = processor.process(
                     frame,
                     current_mode
@@ -103,12 +120,14 @@ def main():
             telemetry.update(frame, acquisition_time)
             statistics = telemetry.get_statistics()
 
-            # Display visual information and telemetry
+            # Display visual information
             display.show_frame(
                 processed_frame,
                 statistics,
                 modes[current_mode],
-                motion_regions
+                motion_regions,
+                detections,
+                detection_time
             )
 
             # Retrieve keyboard input
@@ -129,16 +148,37 @@ def main():
 
             elif key == ord("5"):
 
-                # Clear outdated visual memory when entering motion mode
+                # Clear outdated visual memory
                 if current_mode != 5:
                     motion_detector.reset()
 
                 current_mode = 5
 
+            elif key == ord("6"):
+
+                # Load the neural network only when required
+                if object_detector is None:
+
+                    print("[MATEO] Loading YOLOX-Nano...")
+
+                    try:
+
+                        object_detector = ObjectDetector()
+
+                        print("[MATEO] Object detector initialized.")
+
+                    except (cv2.error, RuntimeError, OSError) as error:
+
+                        print("[MATEO] Model loading failed:", error)
+
+                # Activate object detection if available
+                if object_detector is not None:
+                    current_mode = 6
+
             elif key == ord("q"):
                 running = False
 
-    except RuntimeError as error:
+    except (RuntimeError, cv2.error) as error:
 
         print("[MATEO] Error:", error)
 
