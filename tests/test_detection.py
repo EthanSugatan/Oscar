@@ -5,6 +5,7 @@ Machineford Interdisciplinary
 
 Component: Object Detection Testing
 Date Created: 2026-12-10
+Last Updated: 2026-12-10
 
 Purpose:
 Validate neural network integration, image
@@ -154,6 +155,56 @@ class TestObjectDetector(unittest.TestCase):
         self.assertEqual(detection["y"], 76)
         self.assertEqual(detection["width"], 32)
         self.assertEqual(detection["height"], 16)
+
+    def test_unexpected_output_shape(self):
+
+        # Reject models that do not expose the expected raw prediction grid.
+        output = np.zeros((1, 1, 85), dtype=np.float32)
+
+        with self.assertRaisesRegex(RuntimeError, "Unexpected model output"):
+            self.detector.postprocess(output, 1.0, (416, 416, 3))
+
+    def test_box_clipping(self):
+
+        # This prediction extends beyond the top and left image boundaries.
+        self.output[0, 0, :6] = [
+            0.5, 0.5, np.log(4), np.log(4), 0.9, 0.9
+        ]
+        detections = self.detector.postprocess(
+            self.output, 1.0, (416, 416, 3)
+        )
+
+        self.assertEqual(len(detections), 1)
+        detection = detections[0]
+        self.assertEqual(
+            (detection["x"], detection["y"],
+             detection["width"], detection["height"]),
+            (0, 0, 20, 20)
+        )
+
+    def test_overlapping_different_classes_are_retained(self):
+
+        # Identical boxes from different classes must survive class-aware NMS.
+        first = 10 * 52 + 12
+        second = first + 1
+        self.output[0, first, :4] = [
+            0.5, 0.5, np.log(4), np.log(2)
+        ]
+        self.output[0, second, :4] = [
+            -0.5, 0.5, np.log(4), np.log(2)
+        ]
+        self.output[0, first, 4:6] = [0.9, 0.9]
+        self.output[0, second, 4] = 0.8
+        self.output[0, second, 6] = 0.8
+        detections = self.detector.postprocess(
+            self.output, 1.0, (416, 416, 3)
+        )
+
+        self.assertEqual(len(detections), 2)
+        self.assertEqual(
+            {detection["label"] for detection in detections},
+            {"person", "bicycle"}
+        )
 
     def test_duplicate_suppression(self):
 
