@@ -786,3 +786,81 @@ research.
 - Fresh holdout evaluation
 - Object localization
 - Multi-object detection
+
+EXP-010 - Live Independent Neural Vision and Physical Validation
+Experiment date: 2026-12-10 (Central Time; observations also discussed on 2026-12-11 UTC)
+Recovery and review date: 2026-12-15
+Project: OSCAR / MATEO
+Branch: research/mateo-neural-network
+Committed baseline: b51330d866bc3cbef64e2b867c11d611b84c2c82
+Status: Live integration demonstrated; physical recognition unsuccessful; local automated regression suite passed. Recovered source changes were uncommitted at review time.
+
+Objective:
+Integrate Machineford's independently trained dense shape classifier with the live webcam pipeline, preserve the existing six camera modes, and perform preliminary physical validation of the synthetic-image classifier.
+
+Implementation:
+- main.py: adds mode 7 (NEURAL), lazy model initialization and reuse, model-load error handling, and neural observation rendering while retaining modes 1–6 and camera/window cleanup.
+- mateo/neural_vision.py: implements centered region extraction, grayscale conversion, polarity adjustment, contrast normalization, preliminary invalid-input rejection, independent NumPy classification, confidence-based abstention, timing and visualization of the model's input and scores.
+- tests/test_neural_vision.py: six unit tests and one application integration test covering ROI dimensions, blank rejection, polarity invariance, confident classification, preservation of the input frame during rendering, uncertain classification, incompatible model dimensions, mode switching, model reuse and camera release. Test fixtures use a simulated classifier; no webcam or trained weight file is required.
+Configuration:
+Parameter	Value
+Model	MF-SHAPE-001 (EXP-009 dense classifier)
+Training architecture	576–64–32–4
+Trainable parameters	39,140 (EXP-009 architecture)
+Class order	Circle, Square, Triangle, Cross
+Model artifact	experiments/output/shape_classifier.npz
+Region of interest	Centered square; side length floor(0.55 × min(frame height, frame width)), at least 1 pixel
+Grayscale	OpenCV BGR-to-grayscale; float64 for preprocessing
+Background estimate	Median of the ROI border pixels
+Contrast estimate	Greater of background minus 5th percentile and 95th percentile minus background
+Minimum contrast	35.0 grayscale intensity units; lower values rejected
+Polarity	Select dark or light foreground according to greater contrast
+Normalization	Foreground divided by estimated contrast, clipped to [0, 1]
+Resize	24 × 24 with OpenCV INTER_AREA
+Foreground occupancy	Fraction of resized pixels greater than 0.35
+Valid occupancy interval	[0.04, 0.65], inclusive
+Accepted class	Highest softmax score >= 0.70; otherwise UNCERTAIN
+Invalid region	NO VALID SHAPE; no classifier inference
+Timing	ROI extraction, preprocessing, inference if applicable, and observation assembly; excludes camera acquisition and rendering
+
+
+Reported physical observations (2026-12-10):
+Input	Output	Interpretation
+Circle	Triangle, 95%	Incorrect
+Square	Triangle, approximately 70%	Incorrect
+Triangle	UNCERTAIN	Abstention
+Cross	UNCERTAIN	Abstention
+Blank paper	NO VALID SHAPE	Appropriate rejection
+Human head	Circle, 99.4%	False acceptance
+Unspecified random object	Triangle, 85.49%	False acceptance
+
+
+- Observed loop throughput: 30.79 FPS.
+- Observed neural processing time: 3.91 ms (single reported observation, not a repeated benchmark or end-to-end latency).
+- Correct classifications of the four intended physical shapes: 0/4, including two abstentions.
+- Rejections of the three listed non-shape inputs: 1/3.
+- These counts describe only the reported convenience sample; no population accuracy or statistically reliable rejection rate is established. The scores are not calibrated probabilities of correctness. YOLOX book and bottle observations belong to the separate reference detector evaluation, not MF-SHAPE-001.
+Recovery and regression verification (2026-12-15):
+- User's Lenovo Windows PowerShell repository was on research/mateo-neural-network, at b51330d, matching the locally recorded remote-tracking head.
+- git status showed modified main.py and untracked mateo/neural_vision.py and tests/test_neural_vision.py.
+- git diff --stat showed 83 insertions and 13 deletions in tracked main.py; untracked files were not included in that diff.
+- Command: .\.venv\Scripts\python.exe -m unittest discover -s tests -v.
+- User-provided terminal evidence: 76 tests ran in 1.202 s, result OK. No failures reported. This is the Windows local run, not a new independent or Linux execution.
+- The model artifact was present (301,187 bytes; displayed last write time 2026-12-10 10:20 PM). SHA-256 and exact correspondence to the original physical trial remain to be confirmed.
+- The research log ended at EXP-009 before this entry.
+- Static review of the three recovered files on 2026-12-15 verified the implementation details above and all three parsed successfully as Python source. No runtime or webcam test was performed during the archive review.
+Limitations and review findings:
+- The fixed central ROI is an observation guide, not learned localization or full-frame detection.
+- The classifier has four closed-set outputs, without a learned unknown/background category. Contrast/occupancy rejection and the 0.70 softmax threshold do not reliably reject out-of-distribution inputs, as the physical results demonstrate.
+- Potential causes of the synthetic-to-real gap include differences in lighting, perspective, outlines versus filled shapes, backgrounds, preprocessing and spatial representation. The experiment does not isolate which cause dominates.
+- Model loading checks input/output dimensions but does not authenticate class order, training provenance or the precise weight artifact.
+- The seven new tests validate implementation behavior with synthetic frames and simulated model responses, not the actual trained model's physical accuracy. Additional coverage should include actual model loading, corrupt/missing artifact handling, the large-frame rendering path, threshold boundary cases, and controlled physical evaluation.
+- Linux regression tests and live modes 1–7 / q remain to be checked during NIMO migration. The current archive review does not certify a production release.
+Conclusion:
+The engineering objective of integrating an independently trained model into live perception was demonstrated. The physical recognition objective was unsuccessful for the reported examples. This negative result is retained as a baseline for further research, not evidence of scientific novelty or reliable object recognition.
+
+Next research objectives (proposed):
+- Preserve the recovered source and exact trained artifact; record its checksum and verify the Linux environment without overwriting the Windows baseline.
+- Reproduce MF-SHAPE-001 under controlled conditions; examine the intermediate model input, rejection logic and domain gap.
+- Investigate independent convolution, pooling and spatial feature extraction in EXP-011 / proposed MF-SHAPE-002, with mathematical and finite-difference verification.
+- Establish distinct training, validation and fresh holdout data; include appropriate real-world and unknown examples, and compare dense and convolutional baselines under matched conditions. Evaluate classification, rejection and computational cost separately. Exact CNN architecture and acceptance criteria remain open decisions.

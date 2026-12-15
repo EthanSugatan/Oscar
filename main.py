@@ -3,17 +3,20 @@
 Project OSCAR
 Machineford Interdisciplinary
 
-Version: MATEO 0.0.3 - Development
+Version: MATEO - Neural Vision Research
 Last Updated: 2026-12-10
 
 Purpose:
-Coordinate visual acquisition, image processing,
-motion detection, neural object detection,
-performance telemetry, and display systems.
+Coordinate visual acquisition, mathematical image
+processing, motion detection, reference neural
+perception, independent neural vision, telemetry,
+and visual display.
 """
 
 import cv2
 import time
+
+from zipfile import BadZipFile
 
 from mateo.camera import Camera
 from mateo.telemetry import Telemetry
@@ -21,12 +24,15 @@ from mateo.display import Display
 from mateo.processing import ImageProcessor
 from mateo.motion import MotionDetector
 from mateo.detection import ObjectDetector
+from mateo.neural_vision import NeuralVision
 
 
 def main():
 
     camera = None
     object_detector = None
+    neural_vision = None
+
     display = Display()
 
     # Define available visual processing modes
@@ -36,7 +42,8 @@ def main():
         3: "GAUSSIAN",
         4: "SOBEL",
         5: "MOTION",
-        6: "OBJECTS"
+        6: "OBJECTS",
+        7: "NEURAL"
     }
 
     current_mode = 1
@@ -63,7 +70,8 @@ def main():
         print("3 - Gaussian filtering")
         print("4 - Sobel edge detection")
         print("5 - Motion detection")
-        print("6 - Object detection")
+        print("6 - Reference object detection")
+        print("7 - Machineford Neural Vision")
         print("Q - Terminate\n")
 
         while running:
@@ -95,7 +103,7 @@ def main():
 
                 processed_frame = frame
 
-            # Execute neural object detection
+            # Execute reference object detection
             elif current_mode == 6:
 
                 detection_start = time.perf_counter()
@@ -107,6 +115,18 @@ def main():
                 )
 
                 processed_frame = frame
+
+            # Execute independent neural vision
+            elif current_mode == 7:
+
+                observation = neural_vision.classify(
+                    frame
+                )
+
+                processed_frame = neural_vision.render(
+                    frame,
+                    observation
+                )
 
             else:
 
@@ -156,7 +176,7 @@ def main():
 
             elif key == ord("6"):
 
-                # Load the neural network only when required
+                # Load the reference model when required
                 if object_detector is None:
 
                     print("[MATEO] Loading YOLOX-Nano...")
@@ -165,17 +185,67 @@ def main():
 
                         object_detector = ObjectDetector()
 
-                        print("[MATEO] Object detector initialized.")
+                        print(
+                            "[MATEO] Object detector initialized."
+                        )
 
-                    except (cv2.error, RuntimeError, OSError) as error:
+                    except (
+                        cv2.error,
+                        RuntimeError,
+                        OSError
+                    ) as error:
 
-                        print("[MATEO] Model loading failed:", error)
+                        print(
+                            "[MATEO] Model loading failed:",
+                            error
+                        )
 
-                # Activate object detection if available
+                # Activate reference object detection
                 if object_detector is not None:
                     current_mode = 6
 
-            elif key == ord("q"):
+            elif key == ord("7"):
+
+                # Load Machineford's model when required
+                if neural_vision is None:
+
+                    print(
+                        "[MATEO] Loading MF-SHAPE-001..."
+                    )
+
+                    try:
+
+                        neural_vision = NeuralVision()
+
+                        print(
+                            "[MATEO] Neural Vision initialized."
+                        )
+
+                        print(
+                            "[MATEO] Independent model online."
+                        )
+
+                    except (
+                        OSError,
+                        ValueError,
+                        RuntimeError,
+                        KeyError,
+                        TypeError,
+                        EOFError,
+                        BadZipFile
+                    ) as error:
+
+                        print(
+                            "[MATEO] Neural model loading failed:",
+                            error
+                        )
+
+                # Activate independent neural vision
+                if neural_vision is not None:
+                    current_mode = 7
+
+            elif key in (ord("q"), ord("Q")):
+
                 running = False
 
     except (RuntimeError, cv2.error) as error:
